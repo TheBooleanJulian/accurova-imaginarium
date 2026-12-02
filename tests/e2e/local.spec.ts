@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { clientReview, createProject, exportFinal, inviteClient, runCampaign } from './flow';
 
 test('browser-only demo: brief → concepts → client approval → final PDF', async ({ page }) => {
+  // Start from an empty demo: the first-visit sample campaigns have their own test (demo-seed.spec.ts).
+  await page.addInitScript(() => localStorage.setItem('imaginarium.demo.seeded', '1'));
   await page.goto('/');
   await createProject(page);
   await runCampaign(page);
