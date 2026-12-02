@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Camera, Eye, FolderPlus, LayoutTemplate, PenSquare, Search, Sparkles, Square } from 'lucide-react';
+import { Camera, Eye, FolderPlus, LayoutTemplate, PenSquare, RotateCcw, Search, Sparkles, Square } from 'lucide-react';
 import { useRepo } from '@/lib/repoContext';
 import type { ProjectSummary } from '@/data/repository';
 import { AssetImage, Badge, Button, Empty, Field, Input, Modal, Spinner, Textarea, Wordmark, toast } from '@/components/ui';
 import { UserMenu } from '@/features/auth/UserMenu';
 import { navigate } from '@/lib/router';
+import { ensureDemoSeeded, loadSampleCampaigns, resetDemo } from '@/data/demoSeed';
 import { cn, errMsg, timeAgo } from '@/lib/cn';
 import { ROLE_LABELS } from '@/core/permissions';
 import type { ProjectStatus } from '@/core/types';
@@ -16,6 +17,23 @@ export function ProjectsPage() {
   const [items, setItems] = useState<ProjectSummary[] | null>(null);
   const [q, setQ] = useState('');
   const [creating, setCreating] = useState(false);
+  const [seeding, setSeeding] = useState(false);
+  const isDemo = repo.mode === 'local';
+
+  const seed = useCallback(
+    async (fn: () => Promise<unknown>) => {
+      setSeeding(true);
+      try {
+        await fn();
+      } catch (e) {
+        toast(errMsg(e), 'err');
+      } finally {
+        setSeeding(false);
+        repo.listProjects().then(setItems).catch(() => undefined);
+      }
+    },
+    [repo],
+  );
 
   const load = useCallback(() => {
     repo.listProjects().then(setItems).catch((e) => toast(errMsg(e), 'err'));
@@ -24,6 +42,11 @@ export function ProjectsPage() {
     load();
     return repo.subscribe('*', load);
   }, [repo, load, user]);
+
+  // Demo only: the first visit to an empty demo loads the sample campaigns.
+  useEffect(() => {
+    if (isDemo && items && items.length === 0 && user) void seed(() => ensureDemoSeeded(repo));
+  }, [isDemo, items, user, repo, seed]);
 
   const filtered = (items ?? []).filter((s) => `${s.project.name} ${s.project.client}`.toLowerCase().includes(q.toLowerCase()));
   const open = (s: ProjectSummary) => navigate(s.myRole === 'owner' || s.myRole === 'editor' ? `/p/${s.project.id}` : `/p/${s.project.id}/review`);
@@ -57,6 +80,16 @@ export function ProjectsPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-mute" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects or clients" className="pl-9" />
             </div>
+            {isDemo && (
+              <Button
+                variant="ghost"
+                disabled={seeding}
+                title="Delete everything in this demo and load the sample campaigns again"
+                onClick={() => window.confirm('Reset the demo? This deletes every project in this browser and reloads the samples.') && void seed(() => resetDemo(repo))}
+              >
+                <RotateCcw className="size-4" /> Reset demo
+              </Button>
+            )}
             <Button variant="primary" onClick={() => setCreating(true)}>
               <FolderPlus className="size-4" /> New project
             </Button>
@@ -64,13 +97,19 @@ export function ProjectsPage() {
         </div>
 
         <div className="mt-8">
-          {!items ? (
-            <div className="flex justify-center py-20"><Spinner /></div>
+          {!items || seeding ? (
+            <div className="flex flex-col items-center gap-3 py-20 text-sm text-soft">
+              <Spinner />
+              {seeding && <span>Setting up sample campaigns…</span>}
+            </div>
           ) : !items.length ? (
             <Empty icon={<Camera className="size-7" />} title="No campaigns yet">
               Start a project from the Accurova campaign template: brief → references → concepts → poses → shot plan → client approval → PDF pack.
               <div className="mt-4">
                 <Button variant="primary" onClick={() => setCreating(true)}><Sparkles className="size-4" /> Create your first project</Button>
+                {isDemo && (
+                  <Button className="ml-2" onClick={() => void seed(() => loadSampleCampaigns(repo))}>Load sample campaigns</Button>
+                )}
               </div>
             </Empty>
           ) : (

@@ -15,6 +15,7 @@ Last updated: 2026-11-20. Tracked here, not in `zeabur-migration/` (this app was
 
 The **browser-only demo**: mock AI placeholders, projects stored in the visitor's own browser (IndexedDB), no accounts, no server.
 It is labelled as a demo in three places: a banner on every page, the `DEMO ACCOUNT` user, and the `MOCK AI · OFFLINE` badge.
+A first visit opens with two sample campaigns already in it (all clients and images fictional). `Reset demo` on the Campaigns page restores them.
 
 **Not deployed: server mode** (real sign-in, Postgres/Supabase, OpenAI, client invites that work across devices).
 It needs credentials and a host decision, see tasks 3 and 4.
@@ -29,6 +30,7 @@ It needs credentials and a host decision, see tasks 3 and 4.
 - [x] Cloudflare Workers deploy + `imaginarium.accurova.com` custom domain (2026-11-20)
 - [x] Julian Unified UI: tokens, Chakra Petch / IBM Plex Sans / JetBrains Mono, cyan + magenta, dark default + light + System toggle (2026-11-20)
 - [x] Demo labelling: `DEMO ACCOUNT`, banner, "demo" wording (2026-11-20)
+- [x] Demo populated (2026-12-02): first visit loads two fictional sample campaigns by running the mock pipeline (`src/data/demoSeed.ts`): *Spring Roast launch* (full workflow, client review in progress) and *Resort linen capsule* (directions ready, pick one to continue). `Reset demo` button on the Campaigns page; sample images are labelled placeholders
 
 ## Pending tasks
 
