@@ -22,7 +22,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'local', testMatch: /local\.spec\.ts/, use: { baseURL: 'http://localhost:5174' } },
+    { name: 'local', testMatch: /(local|demo-seed)\.spec\.ts/, use: { baseURL: 'http://localhost:5174' } },
     { name: 'server', testMatch: /server\.spec\.ts/, use: { baseURL: 'http://localhost:8790' } },
   ],
   webServer: [
