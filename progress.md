@@ -9,7 +9,7 @@ Last updated: 2026-11-20. Tracked here, not in `zeabur-migration/` (this app was
 | Host | Cloudflare Workers (static assets), account `accurova`, Worker `accurova-imaginarium` |
 | Worker dashboard | https://dash.cloudflare.com/c580c4403524273d1bece674117472dd/workers/services/view/accurova-imaginarium/production |
 | CI | https://github.com/TheBooleanJulian/accurova-imaginarium/actions (typecheck, lint, unit + server tests, builds, Playwright e2e) |
-| Deploy | Manual: `npx wrangler deploy` from a non-Drive copy (see "How to deploy") |
+| Deploy | Automatic on merge to `main` (Workers Builds). Manual fallback: see "How to deploy" |
 
 ## What is live
 
@@ -41,12 +41,12 @@ Ordered by what unblocks the most. `[you]` = needs you (a click, a key or a deci
 - [x] Worker redeployed
 - [ ] `[you]` Open https://imaginarium.accurova.com in a private window and look over the banner, dark and light themes
 
-### 2. Deploy on push (Workers Builds)  `[you]`
-Removes the manual `wrangler deploy` step.
-- [ ] Open https://dash.cloudflare.com/c580c4403524273d1bece674117472dd/workers/services/view/accurova-imaginarium/production/settings and under **Build** choose *Connect to Git*
-- [ ] Repo `TheBooleanJulian/accurova-imaginarium`, production branch `main`, root directory `/` (repo root, not a subfolder)
-- [ ] Build command `npm ci && npm run build`, deploy command `npx wrangler deploy`
-- [ ] Push a trivial change to `dev`, promote via PR, confirm the build runs
+### 2. Deploy on push (Workers Builds)  (done 2026-12-02)
+- [x] Repo connected to Workers Builds, trigger `accurova-imaginarium main` (uuid `4d0c5097-6336-4195-95d6-6771598c0b4d`): pushes to `main` build with `npm ci && npm run build` and deploy with `npx wrangler deploy`, root directory `/`
+- [x] Test build from `main` succeeded; merging a PR to `main` now deploys, no manual `wrangler deploy`
+- Build status: https://dash.cloudflare.com/c580c4403524273d1bece674117472dd/workers/services/view/accurova-imaginarium/production/builds
+- The "Workers Builds" check failing on `dev` / dev→main PRs is expected (branch filter is `main` only), like the other sites
+- Re-run a build from the CLI: `cf builds create 4d0c5097-6336-4195-95d6-6771598c0b4d --body '{"branch":"main"}'`
 
 ### 3. Decide whether server mode goes on Workers  `[you]` decide
 Server mode (Hono API + job worker) is written for Node. On Workers it needs a port, and `sharp` (native image code) has no Workers equivalent.
@@ -82,7 +82,7 @@ Keys never go in the repo; set them as Worker secrets (`npx wrangler secret put 
 - [ ] Supabase Realtime instead of 2 s polling
 - [ ] Pilot with a real Accurova campaign, then tune prompts in `src/core/prompts.ts` (bump `promptVersion`)
 
-## How to deploy (manual, until task 2 is done)
+## How to deploy (manual fallback; normally merging to `main` deploys)
 
 Do the install and build outside Google Drive (npm breaks on Drive):
 
