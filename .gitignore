@@ -14,3 +14,5 @@ test-results
 playwright-report
 .e2e
 .demo
+# Google Drive / Windows folder metadata, never commit
+desktop.ini
